@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241d2d">
+<title>Маленькі секрети ♡</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">маленький секрет</div>
+  <h1>Для тебе ♡</h1>
+  <p class="sub">У цій книжці заховано ще кілька маленьких історій. Введи код із книжки, щоб відкрити одну з них.</p>
+</header>
+<section class="panel">
+  <label for="code">Секретний код</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" placeholder="Наприклад, FIRST" maxlength="24">
+  <button id="open">Відкрити спогад</button>
+  <div id="error" aria-live="polite"></div>
+  <article class="card" id="card" aria-live="polite">
+    <div class="card-top" id="tag">секретна картка</div>
+    <div class="ornament">✧</div>
+    <div class="picture" id="picture"><img src="img/Hero/2.jpg" alt="Фото"></div>
+    <h2 id="title"></h2>
+    <p id="body"></p>
+    <div class="actions">
+      <button class="secondary" id="again">Інший код</button>
+      <button id="hide">Закрити</button>
+    </div>
+  </article>
+  <p class="hint">Кожен код відкриває окрему картку. Не поспішай — їх можна знаходити поступово.</p>
+</section>
+<footer>зроблено з теплом і трішки магії ✦</footer>
+</main>
+<div class="score"><div class="score__body"><span id="unlock"></span>/<span id="all"></span></div></div>
+<script src="js/script.js"></script>
+</body>
+</html>
