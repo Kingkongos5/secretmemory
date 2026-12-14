@@ -1,6 +1,9 @@
+/* finale.js — фінал «Проявлені спогади».
+   Підключати ПІСЛЯ script.js:  <script src="js/finale.js"></script>
+   Стару function theEnd() зі script.js видаліть. */
 
 const FINALE = {
-   exclude: ['TEST', '0071'],
+   exclude: ['TEST', '0071'],          // коди, чиї фото не показувати у фіналі
    intro: ['Ти дійшла до кінця.', 'Ось усе, що ми разом проявили.'],
    outro: 'Люблю тебе, Дашуня',
    buttonText: 'Ще одна сторінка ✦'
@@ -26,24 +29,36 @@ const FINALE = {
 .fin__pol.on img{filter:none;transition:filter 3.2s cubic-bezier(.2,.7,.2,1)}
 .fin__pol figcaption{margin-top:12px;color:#3a2f45;font:italic 15px/1.35 Georgia,serif;min-height:1.35em}
 .fin__end{min-height:90svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px;padding-bottom:12vh}
-.fin__heart{width:120px;overflow:visible}
-.fin__heart path{fill:rgba(241,169,197,0);stroke:#f1a9c5;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(241,169,197,.7))}
+.fin__touch{position:relative;width:auto;margin:0;padding:26px;background:none;border:0;border-radius:50%;color:inherit;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.fin__heart{display:block;width:120px;overflow:visible;transform-origin:50% 55%}
+.fin__heart path{fill:rgba(241,169,197,0);stroke:#f1a9c5;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 calc(6px + var(--g,0)*24px) rgba(241,169,197,calc(.55 + var(--g,0)*.45)))}
+.fin__heart .fin__fillp{fill:#f1a9c5;stroke:none;stroke-dasharray:none;stroke-dashoffset:0;animation:none!important;filter:none;opacity:calc(var(--g,0)*.75)}
 .fin__end.on .fin__heart path{animation:finDraw 3.4s ease forwards,finFill 2s 3s ease forwards}
-.fin__end p{font:clamp(26px,7vw,34px)/1.2 Georgia,serif;opacity:0}
-.fin__end.on p{animation:finIn 2.4s 3.4s ease forwards}
+.fin__ring,.fin__spark{position:absolute;left:50%;top:50%;pointer-events:none}
+.fin__ring{width:96px;height:96px;margin:-48px 0 0 -48px;border:1.5px solid #f1a9c5;border-radius:50%}
+.fin__spark{margin:-9px 0 0 -9px;color:#f1a9c5;font:18px Georgia,serif}
+.fin__end.done .fin__heart{animation:finBeat 1.25s ease-in-out infinite}
+.fin__hint{font:italic 17px/1.4 Georgia,serif;color:#c6b9c8;min-height:1.4em;opacity:0}
+.fin__end.on .fin__hint{animation:finIn 1.6s 3.6s ease forwards}
+.fin__end.done .fin__hint{animation:none;opacity:0}
+.fin__outro{font:clamp(26px,7vw,34px)/1.2 Georgia,serif;opacity:0}
+.fin__end.done .fin__outro{animation:finIn 2.4s .8s ease forwards}
 .fin__close{position:fixed;top:15px;right:15px;z-index:3;width:40px;height:40px;margin:0;padding:0;border-radius:50%;
    background:rgba(36,32,44,.85);border:1px solid #51465a;color:#fff8f1;font:16px system-ui,sans-serif}
 .fin__back{width:auto;padding:12px 26px;background:#44394e;color:#fff8f1;border:1px solid #665873;opacity:0}
-.fin__end.on .fin__back{animation:finIn 1.6s 5.6s ease forwards}
+.fin__end.done .fin__back{animation:finIn 1.6s 3s ease forwards}
 .fin button:focus-visible{outline:2px solid #f1a9c5;outline-offset:3px}
 .fin-go{margin-top:12px}
 .fin-open{overflow:hidden}
 @keyframes finIn{to{opacity:1}}
+@keyframes finBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes finDraw{to{stroke-dashoffset:0}}
 @keyframes finFill{to{fill:rgba(241,169,197,.16)}}
 @keyframes finDrip{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
 @media (prefers-reduced-motion:reduce){
- .fin__pol img{filter:none!important}.fin__intro p,.fin__down,.fin__end p,.fin__back{animation:none!important;opacity:1!important}
+ .fin__pol img{filter:none!important}.fin__intro p,.fin__down,.fin__hint{animation:none!important;opacity:1!important}
+ .fin__end.done .fin__hint{opacity:0!important}.fin__end.done .fin__outro,.fin__end.done .fin__back{animation:none!important;opacity:1!important}
+ .fin__end.done .fin__heart{animation:none!important}
  .fin__heart path{stroke-dashoffset:0!important;animation:none!important}}`;
    document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
@@ -77,6 +92,82 @@ const FINALE = {
       return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
    }
 
+   const HEART_D = 'M50 84C20 60 6 42 6 26 6 14 15 6 26 6c10 0 19 6 24 15 5-9 14-15 24-15 11 0 20 8 20 20 0 16-14 34-44 58z';
+
+   // Ритуал: тримаєш серце — воно б'ється дедалі частіше (звук, вібрація, хвилі).
+   function ritual(end) {
+      const btn = end.querySelector('.fin__touch'), heart = end.querySelector('.fin__heart'), hint = end.querySelector('.fin__hint');
+      const REST = 56, SPAN = 76, HOLD = 7;           // пульс 56→132, ~7 с утримання
+      let p = 0, holding = false, beating = false, done = false, dead = false, ac = null, last = performance.now();
+      const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+      function thump(f, g) {
+         if (!ac) return;
+         const t = ac.currentTime, o = ac.createOscillator(), a = ac.createGain();
+         o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .14);
+         a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .015); a.gain.exponentialRampToValueAtTime(.0001, t + .2);
+         o.connect(a).connect(ac.destination); o.start(t); o.stop(t + .22);
+      }
+      const pulse = k => { if (!reduce) heart.animate([{ transform: 'scale(1)' }, { transform: `scale(${k})`, offset: .35 }, { transform: 'scale(1)' }], { duration: 330, easing: 'ease-out' }); };
+      const ring = () => {
+         if (reduce) return;
+         const r = document.createElement('span'); r.className = 'fin__ring'; btn.append(r);
+         r.animate([{ transform: 'scale(.8)', opacity: .55 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = () => r.remove();
+      };
+
+      function beat() {
+         if (dead || done) { beating = false; return; }
+         pulse(1.17); ring(); thump(120, .8); vib(60);
+         setTimeout(() => { if (!dead && !done) { pulse(1.09); thump(100, .5); vib(35); } }, 190 - p * 60);
+         setTimeout(() => { if (p > .001 || holding) beat(); else beating = false; }, 60000 / (REST + SPAN * p));
+      }
+
+      function finish() {
+         done = true; holding = false;
+         vib([180, 90, 180, 90, 420]); thump(110, 1); setTimeout(() => thump(90, .8), 200);
+         end.classList.add('done'); hint.textContent = '';
+         if (!reduce) for (let i = 0; i < 28; i++) {
+            const s = document.createElement('span'); s.className = 'fin__spark'; s.textContent = i % 3 ? '♡' : '✦'; btn.append(s);
+            const a = Math.random() * 6.283, d = 90 + Math.random() * 140;
+            s.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 1 },
+               { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${Math.random() * 120 - 60}deg) scale(1.2)`, opacity: 0 }],
+               { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+         }
+         if (typeof queueNotify === 'function') {      // лист вам: вона дійшла до кінця (notify.js)
+            try {
+               if (!localStorage.getItem('notified:heart')) {
+                  localStorage.setItem('notified:heart', '1');
+                  queueNotify({ subject: 'Вона тримала серце ♡', message: 'Дійшла до кінця й відкрила серце: ' + new Date().toLocaleString('uk-UA') });
+               }
+            } catch (e) {}
+         }
+      }
+
+      const tick = setInterval(() => {
+         const n = performance.now(), dt = (n - last) / 1000; last = n;
+         p = Math.min(1, Math.max(0, p + (holding ? dt / HOLD : -dt / 16)));
+         heart.style.setProperty('--g', p.toFixed(3));
+         if (!done) hint.textContent = p > .6 ? 'Чуєш, як воно прискорюється?' : p > .12 ? 'Тримай…' : 'Торкнись серця й потримай';
+         if (p > 0 && !beating && !done) { beating = true; beat(); }
+         if (p >= 1 && !done) finish();
+      }, 50);
+
+      const press = () => {
+         if (done) return;
+         holding = true;
+         if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+         if (ac && ac.state === 'suspended') ac.resume();
+      };
+      const release = () => { holding = false; };
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (x) {} press(); });
+      ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(t => btn.addEventListener(t, release));
+      btn.addEventListener('contextmenu', e => e.preventDefault());
+      btn.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+      btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
+
+      return () => { dead = true; clearInterval(tick); if (ac) ac.close().catch(() => {}); };
+   }
+
    function close(stop) {
       stop && stop();
       overlay.classList.remove('on');
@@ -101,8 +192,11 @@ const FINALE = {
             <section class="fin__intro">${FINALE.intro.map(t => `<p>${t}</p>`).join('')}<div class="fin__down"></div></section>
             ${shots}
             <section class="fin__end">
-               <svg class="fin__heart" viewBox="0 0 100 90" aria-hidden="true"><path pathLength="1" d="M50 84C20 60 6 42 6 26 6 14 15 6 26 6c10 0 19 6 24 15 5-9 14-15 24-15 11 0 20 8 20 20 0 16-14 34-44 58z"/></svg>
-               <p>${FINALE.outro}</p>
+               <button class="fin__touch" aria-label="Серце. Потримай, щоб воно забилося частіше">
+                  <svg class="fin__heart" viewBox="0 0 100 90" aria-hidden="true"><path pathLength="1" d="${HEART_D}"/><path class="fin__fillp" d="${HEART_D}"/></svg>
+               </button>
+               <p class="fin__hint" aria-live="polite">Торкнись серця й потримай</p>
+               <p class="fin__outro">${FINALE.outro}</p>
                <button class="fin__back">Повернутись</button>
             </section>
          </div></div>`;
@@ -111,12 +205,13 @@ const FINALE = {
       requestAnimationFrame(() => overlay.classList.add('on'));
 
       const stop = fireflies(overlay.querySelector('canvas'));
+      const stopHeart = ritual(overlay.querySelector('.fin__end'));
       const io = new IntersectionObserver(es => es.forEach(e => {
          if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
       }), { root: overlay.querySelector('.fin__scroll'), threshold: .4 });
       overlay.querySelectorAll('.fin__pol,.fin__end').forEach(el => io.observe(el));
 
-      const done = () => { io.disconnect(); removeEventListener('keydown', esc); close(stop); };
+      const done = () => { io.disconnect(); removeEventListener('keydown', esc); stopHeart(); close(stop); };
       const esc = e => { if (e.key === 'Escape') done(); };
       addEventListener('keydown', esc);
       overlay.querySelector('.fin__close').onclick = done;
@@ -133,6 +228,7 @@ const FINALE = {
       go.textContent = FINALE.buttonText;
       go.onclick = openFinale;
       actions.after(go);
+      // кнопка видима лише на картці фінального коду
       const finalTag = memories['16.09.26'].tag, tag = document.getElementById('tag');
       new MutationObserver(() => { go.hidden = tag.textContent !== finalTag; })
          .observe(tag, { childList: true, characterData: true, subtree: true });
