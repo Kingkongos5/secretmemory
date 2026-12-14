@@ -1,40 +1,62 @@
 <!doctype html>
 <html lang="uk">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#241d2d">
-<title>Маленькі секрети ♡</title>
-<link rel="stylesheet" href="css/style.css">
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta name="theme-color" content="#241d2d">
+   <meta name="robots" content="noindex">
+   <link rel="manifest" href="manifest.webmanifest">
+   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+   <meta name="apple-mobile-web-app-capable" content="yes">
+   <meta name="mobile-web-app-capable" content="yes">
+   <meta name="apple-mobile-web-app-status-bar-style" content="black">
+   <meta name="apple-mobile-web-app-title" content="Секрети">
+   <title>Маленькі секрети ♡</title>
+   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-<main>
-<header>
-  <div class="kicker">маленький секрет</div>
-  <h1>Для тебе ♡</h1>
-  <p class="sub">У цій книжці заховано ще кілька маленьких історій. Введи код із книжки, щоб відкрити одну з них.</p>
-</header>
-<section class="panel">
-  <label for="code">Секретний код</label>
-  <input id="code" autocomplete="off" autocapitalize="characters" placeholder="Наприклад, FIRST" maxlength="24">
-  <button id="open">Відкрити спогад</button>
-  <div id="error" aria-live="polite"></div>
-  <article class="card" id="card" aria-live="polite">
-    <div class="card-top" id="tag">секретна картка</div>
-    <div class="ornament">✧</div>
-    <div class="picture" id="picture"><img src="img/Hero/2.jpg" alt="Фото"></div>
-    <h2 id="title"></h2>
-    <p id="body"></p>
-    <div class="actions">
-      <button class="secondary" id="again">Інший код</button>
-      <button id="hide">Закрити</button>
-    </div>
-  </article>
-  <p class="hint">Кожен код відкриває окрему картку. Не поспішай — їх можна знаходити поступово.</p>
-</section>
-<footer>зроблено з теплом і трішки магії ✦</footer>
-</main>
-<div class="score"><div class="score__body"><span id="unlock"></span>/<span id="all"></span></div></div>
-<script src="js/script.js"></script>
+   <div class="history__open">i</div>
+   <div class="history">
+      <div class="history__body">
+      </div>
+   </div>
+   <main>
+      <header>
+         <div class="kicker">маленький секрет</div>
+         <h1>Для тебе ♡</h1>
+         <p class="sub">У цій книжці заховано ще кілька маленьких історій. Введи код із книжки, щоб відкрити одну з них.
+         </p>
+      </header>
+      <section class="panel">
+         <label for="code">Секретний код</label>
+         <input id="code" autocomplete="off" autocapitalize="characters" placeholder="Наприклад, 1234" maxlength="24">
+         <button id="open">Відкрити спогад</button>
+         <div id="error" aria-live="polite"></div>
+         <article class="card" id="card" aria-live="polite">
+            <div class="card-top" id="tag">секретна картка</div>
+            <div class="ornament">✧</div>
+            <div class="picture" id="picture"><img src="img/Hero/2.jpg" alt="Фото"></div>
+            <h2 id="title"></h2>
+            <p id="body"></p>
+            <div class="actions">
+               <button class="secondary" id="again">Інший код</button>
+               <button id="hide">Закрити</button>
+            </div>
+         </article>
+         <p class="hint">Коли відкриєш усі картки, з'явиться остання треба буде тільки натиснути на лічильник і на
+            екрані з'явиться ще один маленький секрет ♡</p>
+      </section>
+      <footer>зроблено з теплом і трішки магії ✦</footer>
+   </main>
+   <div class="score">
+      <div class="score__body"><span id="unlock"></span>/<span id="all"></span></div>
+   </div>
+   <script src="js/notify.js"></script>
+   <script src="js/script.js"></script>
+   <script src="js/finale.js"></script>
+   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
+
 </html>

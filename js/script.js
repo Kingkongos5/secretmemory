@@ -11,7 +11,7 @@ const memories = {
       body: "Уверен есліб древній человек, увідел дракона з тісаком свіркавби не тільки його зад, а й земля під ним",
       image: "img/Hero/4.jpg"
    },
-"5017": {
+   "5017": {
       tag: "З книжки",
       title: "Сюжет набирає обертів",
       body: "Її тут щас як циганське дідьо подбросять і він буде її ать ать"
@@ -182,6 +182,11 @@ const memories = {
       title: ")",
       body: "🤭🤭🤭",
       image: "img/Hero/20.jpg"
+   },
+   "9851": {
+      tag: "Прізнаніє...",
+      title: "Дуже не хотілось це розповідати",
+      body: "Але відчуваю, що треба, бо тримати таємниці друг від друга я не хочу. Так от я казав, шо не матюкався до 7-8 класа, на самом деле, я в детсві на пацика з двора казав, шо він підарас, на нас набросилась собака здорова ми оба начали залазить на дерево і шось він якось дуже сильно мішався і я його збросив со словами підарас, после того він ганявся за мной з палкой",
    }
 };
 
@@ -193,20 +198,30 @@ checkCompliting();
 const codeInput = document.getElementById('code');
 const card = document.getElementById('card');
 const error = document.getElementById('error');
+const panel = document.querySelector('.panel');
 function openMemory() {
    const key = codeInput.value.trim().toUpperCase();
    const item = memories[key];
 
+   unlock(key);
+   
    if (!item) {
       card.classList.remove('show');
       error.textContent = 'Цього коду не існує, або ти щось наплутала. Вітя давай пановой ♡';
       return;
    }
 
-   if ((localStorage.getItem(key) !== key) && key !== "16.09.26") {
-      localStorage.setItem(key, key);
+   notifyOpened(key, item);
+
+   const openedAt = localStorage.getItem(key);
+   if ((!openedAt || openedAt === key) && key !== "16.09.26") {
+      localStorage.setItem(key, getCurrentDateTime());
       const unlockedCount = Object.keys(memories).filter(k => localStorage.getItem(k)).length;
       document.getElementById('unlock').textContent = unlockedCount;
+   }
+
+   if (key == "16.09.26") {
+      theEnd();
    }
 
    checkCompliting();
@@ -214,7 +229,7 @@ function openMemory() {
    document.getElementById('tag').textContent = item.tag;
    document.getElementById('title').textContent = item.title;
    document.getElementById('body').textContent = item.body;
-
+   panel.classList.add('anim');
    if (item.image) {
       document.getElementById('picture').innerHTML = `<img src="${item.image}" alt="Фото">`;
    } else {
@@ -229,7 +244,7 @@ codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') openMemory()
 document.getElementById('again').addEventListener('click', () => { codeInput.value = ''; codeInput.focus(); error.textContent = ''; card.classList.remove('show'); });
 document.getElementById('hide').addEventListener('click', () => card.classList.remove('show'));
 
-function checkCompliting() {
+async function checkCompliting() {
    if ((Object.keys(memories).length - 1) === (Object.keys(memories).filter(keys => localStorage.getItem(keys)).length)) {
       if (!document.querySelector('.score__body').classList.contains('completed')) {
          document.querySelector('.score__body').classList.add('completed');
@@ -258,4 +273,113 @@ async function eraseText(el, delay = 60) {
       el.value = el.value.slice(0, -1);
       await sleep(delay);
    }
+}
+
+
+const openHistoryButton = document.querySelector('.history__open');
+const historyBody = document.querySelector('.history__body');
+const history = document.querySelector('.history');
+
+openHistoryButton.addEventListener('click', () => {
+   if (historyBody.classList.contains('show')) {
+      historyBody.textContent = "";
+   } else {
+      const entries = Object.keys(memories)
+         .map(key => ({
+            key,
+            item: memories[key],
+            openedAt: localStorage.getItem(key)
+         }))
+         .filter(entry => entry.openedAt)
+         .sort((a, b) => getDateTimeOrder(a.openedAt) - getDateTimeOrder(b.openedAt));
+
+      entries.forEach(({ key, item, openedAt }) => {
+         const displayTime = Number.isFinite(getDateTimeOrder(openedAt))
+            ? openedAt
+            : 'час не збережено';
+
+         historyBody.insertAdjacentHTML('beforeend', `<article class="card history__card show" aria-live="polite">
+               <div class="history__timecode">
+               <h2>Code: ${key}</h2>
+                  <h3>Відкрито: ${displayTime}</h3>
+               </div>
+            <div class="history__item">
+                  <div class="card-top">${item.tag}</div>
+            <div class="ornament">✧</div>
+            ${!item.image ? "" : `<img src="${item.image}" class="history__picture" alt="Фото"></img>`}
+            <h2>${item.title}</h2>
+            <p>${item.body}</p>
+            </div>
+            </article>`);
+      });
+   }
+   historyBody.classList.toggle('show');
+   history.classList.toggle('show');
+})
+
+
+function getCurrentDateTime() {
+   const now = new Date();
+   const twoDigits = value => String(value).padStart(2, '0');
+
+   const day = twoDigits(now.getDate());
+   const month = twoDigits(now.getMonth() + 1);
+   const year = String(now.getFullYear()).slice(-2);
+   const hours = twoDigits(now.getHours());
+   const minutes = twoDigits(now.getMinutes());
+   const seconds = twoDigits(now.getSeconds());
+
+   return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+}
+
+function getDateTimeOrder(value) {
+   const match = /^(\d{2})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(value);
+   if (!match) return Number.POSITIVE_INFINITY;
+
+   const [, day, month, year, hours, minutes, seconds] = match;
+   return new Date(
+      2000 + Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hours),
+      Number(minutes),
+      Number(seconds)
+   ).getTime();
+}
+
+function unlock(key) {
+   if (key == "502081233"){
+      for (const key of Object.keys(memories)) {
+         code.value = key;
+         console.log(key);
+
+         document.getElementById('open').click();
+      }
+   }
+
+}
+
+function theEnd() {
+   document.addEventListener("scroll", () => {
+      if (window.scrollY > 711) {
+         console.log('yes');
+         openHistoryButton.style.transform = `translateY(-${(window.scrollY - 711) / 10}px)`;
+         document.querySelector('.score').style.transform = `translateY(-${(window.scrollY - 711)}px)`;
+         panel.style.transform = `translateY(-${(window.scrollY - 711) / 5}px)`;
+      } else {
+         openHistoryButton.style.transform = "none";
+      }
+   })
+   document.querySelector('body').insertAdjacentHTML('beforeend', `
+      <div class="end__imagebody">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+         <img style="max-width: 100%;"src="img/Hero/1.jpg">
+      </div>
+      `)
 }
