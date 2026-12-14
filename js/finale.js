@@ -147,7 +147,7 @@ const FINALE = {
          const n = performance.now(), dt = (n - last) / 1000; last = n;
          p = Math.min(1, Math.max(0, p + (holding ? dt / HOLD : -dt / 16)));
          heart.style.setProperty('--g', p.toFixed(3));
-         if (!done) hint.textContent = p > .6 ? 'Чуєш, як воно прискорюється?' : p > .12 ? 'Тримай…' : 'Торкнись серця й потримай';
+         if (!done) hint.textContent = p > .6 ? 'Чуєш, як воно прискорюється? Моє б`ється также, поруч з тобою' : p > .12 ? 'Тримай…' : 'Торкнись серця й потримай';
          if (p > 0 && !beating && !done) { beating = true; beat(); }
          if (p >= 1 && !done) finish();
       }, 50);
