@@ -25,22 +25,26 @@ function queueNotify(msg) {
    localStorage.setItem('notifyQueue', JSON.stringify(q));
    flushNotify();
 }
+const waitMs = ms => new Promise(r => setTimeout(r, ms));
 let flushing = false;
 async function flushNotify() {
    if (flushing) return;
    flushing = true;
-   const q = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
-   const left = [];
-   for (const m of q) {
-      try {
+   try {
+      let q = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
+      while (q.length) {
          const fd = new FormData();
          fd.append('access_key', NOTIFY.accessKey);
          fd.append('from_name', 'Маленькі секрети');
-         for (const k in m) fd.append(k, m[k]);
+         for (const k in q[0]) fd.append(k, q[0][k]);
          await fetch(NOTIFY.endpoint, { method: 'POST', mode: 'no-cors', body: fd });
-      } catch (e) { left.push(m); }   // немає мережі — лишається в черзі
-   }
-   localStorage.setItem('notifyQueue', JSON.stringify(left));
+         const cur = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
+         cur.shift();
+         localStorage.setItem('notifyQueue', JSON.stringify(cur));
+         await waitMs(3000);                 // пауза між листами, щоб не впертися в ліміт
+         q = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
+      }
+   } catch (e) { /* немає мережі: черга лишається */ }
    flushing = false;
 }
 addEventListener('online', flushNotify);
