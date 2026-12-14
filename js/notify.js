@@ -25,21 +25,23 @@ function queueNotify(msg) {
    localStorage.setItem('notifyQueue', JSON.stringify(q));
    flushNotify();
 }
-
+let flushing = false;
 async function flushNotify() {
+   if (flushing) return;
+   flushing = true;
    const q = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
    const left = [];
    for (const m of q) {
       try {
-         const r = await fetch(NOTIFY.endpoint, {
-            method: 'POST', keepalive: true,
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ access_key: NOTIFY.accessKey, from_name: 'Маленькі секрети', ...m })
-         });
-         if (!r.ok) left.push(m);
-      } catch (e) { left.push(m); }                     
+         const fd = new FormData();
+         fd.append('access_key', NOTIFY.accessKey);
+         fd.append('from_name', 'Маленькі секрети');
+         for (const k in m) fd.append(k, m[k]);
+         await fetch(NOTIFY.endpoint, { method: 'POST', mode: 'no-cors', body: fd });
+      } catch (e) { left.push(m); }   // немає мережі — лишається в черзі
    }
    localStorage.setItem('notifyQueue', JSON.stringify(left));
+   flushing = false;
 }
 addEventListener('online', flushNotify);
 addEventListener('load', flushNotify);
