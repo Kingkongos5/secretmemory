@@ -1,12 +1,13 @@
-/* finale.js — фінал «Проявлені спогади».
-   Підключати ПІСЛЯ script.js:  <script src="js/finale.js"></script>
-   Стару function theEnd() зі script.js видаліть. */
-
 const FINALE = {
-   exclude: ['TEST', '0071'],          // коди, чиї фото не показувати у фіналі
+   exclude: ['TEST', 'ВАЛІК', "ЧЕЛ З ВАЛІКА"],
    intro: ['Ти дійшла до кінця.', 'Ось усе, що ми разом проявили.'],
-   outro: 'Люблю тебе, Дашуня',
-   buttonText: 'Ще одна сторінка ✦'
+   outro: 'Люблю тебе, Кошеня',
+   buttonText: 'Ще одна сторінка ✦',
+   capsule: {
+      date: new Date(2027, 8, 16, 0, 0, 0), 
+      title: 'Чекаю тебе тутже через:',
+      text: 'ти взагалі не повинна це бачити, брись звідси'
+   }
 };
 
 (function () {
@@ -51,6 +52,16 @@ const FINALE = {
 .fin-go{margin-top:12px}
 .fin-open{overflow:hidden}
 @keyframes finIn{to{opacity:1}}
+.capsule{margin-top:18px;padding:22px;text-align:center;border:1px solid #51465a;border-radius:24px;background:linear-gradient(145deg,rgba(48,42,57,.96),rgba(34,29,42,.96));box-shadow:0 18px 55px rgba(0,0,0,.4)}
+.capsule__lock{display:block;width:34px;height:34px;margin:0 auto 10px;fill:none;stroke:#f1a9c5;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.capsule__title{font:italic 18px Georgia,serif;color:#c6b9c8;margin-bottom:12px}
+.capsule__days{font:clamp(30px,9vw,40px)/1.1 Georgia,serif;color:#fff8f1}
+.capsule__clock{margin-top:8px;font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:#f1a9c5;font-variant-numeric:tabular-nums}
+.capsule p{margin-top:12px;font:13px/1.5 system-ui,sans-serif;color:#998da1;white-space:pre-wrap}
+.capsule p.capsule__msg{font:18px/1.6 Georgia,serif;color:#eee3ec}
+.capsule__btn{margin-top:16px}
+.fin__capsule{width:100%;opacity:0}
+.fin__end.done .fin__capsule{animation:finIn 2s 2.4s ease forwards}
 @keyframes finBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes finDraw{to{stroke-dashoffset:0}}
 @keyframes finFill{to{fill:rgba(241,169,197,.16)}}
@@ -59,6 +70,7 @@ const FINALE = {
  .fin__pol img{filter:none!important}.fin__intro p,.fin__down,.fin__hint{animation:none!important;opacity:1!important}
  .fin__end.done .fin__hint{opacity:0!important}.fin__end.done .fin__outro,.fin__end.done .fin__back{animation:none!important;opacity:1!important}
  .fin__end.done .fin__heart{animation:none!important}
+ .fin__end.done .fin__capsule{animation:none!important;opacity:1!important}
  .fin__heart path{stroke-dashoffset:0!important;animation:none!important}}`;
    document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
@@ -70,34 +82,60 @@ const FINALE = {
       let w, h, dpr;
       const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
       size(); addEventListener('resize', size);
-      const n = w < 600 ? 42 : 80;
+      const n = w < 600 ? 56 : 90;
       const ps = Array.from({ length: n }, () => ({
          x: Math.random() * w, y: Math.random() * h, r: 1.2 + Math.random() * 2.8,
-         v: 6 + Math.random() * 16, ph: Math.random() * 6.28, c: Math.random() < .6 ? '241,169,197' : '200,181,242'
+         v: 6 + Math.random() * 16, ph: Math.random() * 6.28, c: Math.random() < .6 ? '241,169,197' : '200,181,242',
+         sx: 0, sy: 0, tx: 0, ty: 0, gx: 0, gy: 0, dl: 0
       }));
-      let last = performance.now();
+      let gath = null, last = performance.now();
       (function tick(t) {
          const dt = Math.min((t - last) / 1000, .05); last = t;
          ctx.clearRect(0, 0, w, h);
+         const el = gath ? (t - gath.t0) / 1000 : 0;
+         if (gath && el > 5.2) { for (const p of ps) { p.x = p.gx; p.y = p.gy; } gath = null; }
          for (const p of ps) {
-            if (!reduce) { p.y -= p.v * dt; p.x += Math.sin(t / 2600 + p.ph) * 8 * dt; }
-            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-            const a = .25 + .35 * (.5 + .5 * Math.sin(t / 1300 + p.ph)), R = p.r * 5;
-            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+            let x = p.x, y = p.y, boost = 0;
+            if (gath) {                                   // політ у контур серця → тримаємо → розсипаємось угору
+               boost = Math.min(1, el / 1.2) * Math.max(0, Math.min(1, 1 - (el - 4) / 1.2));
+               if (el <= 4) {
+                  const k = Math.min(1, Math.max(0, (el - p.dl) / 1.3)), e = 1 - Math.pow(1 - k, 3);
+                  p.gx = p.sx + (p.tx - p.sx) * e + (k >= 1 ? Math.sin(t / 420 + p.ph) * 1.6 : 0);
+                  p.gy = p.sy + (p.ty - p.sy) * e + (k >= 1 ? Math.cos(t / 380 + p.ph) * 1.6 : 0);
+               } else { p.gy -= p.v * 2.5 * dt; p.gx += Math.sin(t / 900 + p.ph) * 18 * dt; }
+               x = p.gx; y = p.gy;
+            } else if (!reduce) {
+               p.y -= p.v * dt; p.x += Math.sin(t / 2600 + p.ph) * 8 * dt;
+               if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+               x = p.x; y = p.y;
+            }
+            const a = Math.min(1, .25 + .35 * (.5 + .5 * Math.sin(t / 1300 + p.ph)) + boost * .5), R = p.r * 5 * (1 + boost * .45);
+            const g = ctx.createRadialGradient(x, y, 0, x, y, R);
             g.addColorStop(0, `rgba(${p.c},${a})`); g.addColorStop(1, `rgba(${p.c},0)`);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.283); ctx.fill();
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
          }
          raf = reduce ? 0 : requestAnimationFrame(tick);
       })(last);
-      return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+      const api = () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+      api.gather = (cx, cy, width) => {
+         if (reduce) return;
+         const k = width / 34, order = ps.map((_, i) => i).sort(() => Math.random() - .5);
+         order.forEach((pi, i) => {
+            const tt = i / ps.length * 6.2832, p = ps[pi];
+            p.tx = cx + 16 * Math.pow(Math.sin(tt), 3) * k;
+            p.ty = cy - 2.5 * k - (13 * Math.cos(tt) - 5 * Math.cos(2 * tt) - 2 * Math.cos(3 * tt) - Math.cos(4 * tt)) * k;
+            p.sx = p.x; p.sy = p.y; p.dl = Math.random() * .7;
+         });
+         gath = { t0: performance.now() };
+      };
+      return api;
    }
 
    const HEART_D = 'M50 84C20 60 6 42 6 26 6 14 15 6 26 6c10 0 19 6 24 15 5-9 14-15 24-15 11 0 20 8 20 20 0 16-14 34-44 58z';
 
-   // Ритуал: тримаєш серце — воно б'ється дедалі частіше (звук, вібрація, хвилі).
-   function ritual(end) {
+   function ritual(end, onFinish) {
       const btn = end.querySelector('.fin__touch'), heart = end.querySelector('.fin__heart'), hint = end.querySelector('.fin__hint');
-      const REST = 56, SPAN = 76, HOLD = 7;           // пульс 56→132, ~7 с утримання
+      const REST = 56, SPAN = 140, HOLD = 10;           // пульс 56→132, ~7 с утримання
       let p = 0, holding = false, beating = false, done = false, dead = false, ac = null, last = performance.now();
       const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
@@ -124,6 +162,7 @@ const FINALE = {
 
       function finish() {
          done = true; holding = false;
+         onFinish && onFinish();
          vib([180, 90, 180, 90, 420]); thump(110, 1); setTimeout(() => thump(90, .8), 200);
          end.classList.add('done'); hint.textContent = '';
          if (!reduce) for (let i = 0; i < 28; i++) {
@@ -133,7 +172,7 @@ const FINALE = {
                { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${Math.random() * 120 - 60}deg) scale(1.2)`, opacity: 0 }],
                { duration: 1300 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
          }
-         if (typeof queueNotify === 'function') {      // лист вам: вона дійшла до кінця (notify.js)
+         if (typeof queueNotify === 'function') {
             try {
                if (!localStorage.getItem('notified:heart')) {
                   localStorage.setItem('notified:heart', '1');
@@ -147,7 +186,7 @@ const FINALE = {
          const n = performance.now(), dt = (n - last) / 1000; last = n;
          p = Math.min(1, Math.max(0, p + (holding ? dt / HOLD : -dt / 16)));
          heart.style.setProperty('--g', p.toFixed(3));
-         if (!done) hint.textContent = p > .6 ? 'Чуєш, як воно прискорюється? Моє б`ється также, поруч з тобою' : p > .12 ? 'Тримай…' : 'Торкнись серця й потримай';
+         if (!done) hint.textContent = p > .6 ? 'Чуєш, як воно прискорюється, воно б`ється также поруч з тобою' : p > .12 ? 'Тримай…' : 'Торкнись серця й потримай';
          if (p > 0 && !beating && !done) { beating = true; beat(); }
          if (p >= 1 && !done) finish();
       }, 50);
@@ -166,6 +205,55 @@ const FINALE = {
       btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
 
       return () => { dead = true; clearInterval(tick); if (ac) ac.close().catch(() => {}); };
+   }
+
+   function capsuleCard() {
+      const cfg = FINALE.capsule, el = document.createElement('section');
+      el.className = 'capsule';
+      const pad = n => String(n).padStart(2, '0');
+      const plural = n => (n % 10 === 1 && n % 100 !== 11) ? 'день' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 'дні' : 'днів';
+      const dateStr = `${pad(cfg.date.getDate())}.${pad(cfg.date.getMonth() + 1)}.${String(cfg.date.getFullYear()).slice(2)}`;
+      const lock = open => `<svg class="capsule__lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="${open ? 'M8 11V7.5a4 4 0 0 1 7.5-1.2' : 'M8 11V8a4 4 0 0 1 8 0v3'}"/></svg>`;
+      el.innerHTML = `<div class="capsule__icon"></div><h3 class="capsule__title">${cfg.title}</h3><div class="capsule__days"></div><div class="capsule__clock"></div><p class="capsule__note"></p><button class="capsule__btn" hidden>Відкрити</button>`;
+      const q = s => el.querySelector(s), icon = q('.capsule__icon'), days = q('.capsule__days'), clock = q('.capsule__clock'), note = q('.capsule__note'), btn = q('.capsule__btn');
+      let state = '', timer = 0, seen = false;
+
+      function showOpened(animate) {
+         state = 'opened'; icon.innerHTML = lock(true);
+         days.hidden = clock.hidden = btn.hidden = true;
+         note.className = 'capsule__msg';
+         if (animate && typeof typeBody === 'function') typeBody(note, cfg.text); else note.textContent = cfg.text;
+      }
+      function tick() {
+         if (el.isConnected) seen = true; else if (seen) { clearInterval(timer); return; }
+         if (state === 'opened') return;
+         const ms = cfg.date.getTime() - Date.now();
+         if (ms > 0) {
+            if (state !== 'locked') { state = 'locked'; icon.innerHTML = lock(false); days.hidden = clock.hidden = false; btn.hidden = true; note.textContent = 'Відкриється ' + dateStr; }
+            const d = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4), ss = Math.floor(ms % 6e4 / 1e3);
+            days.textContent = `${d} ${plural(d)}`;
+            clock.textContent = `${pad(hh)} : ${pad(mm)} : ${pad(ss)}`;
+         } else if (localStorage.getItem('capsule:opened')) {
+            showOpened(false);
+         } else if (state !== 'ready') {
+            state = 'ready'; icon.innerHTML = lock(true); days.hidden = clock.hidden = true; note.textContent = 'Час настав ♡'; btn.hidden = false;
+         }
+      }
+      btn.onclick = () => {
+         try { localStorage.setItem('capsule:opened', '1'); } catch (e) {}
+         showOpened(true);
+         if (typeof queueNotify === 'function') queueNotify({ subject: 'Капсулу часу відкрито ♡', message: 'Вона відкрила капсулу: ' + new Date().toLocaleString('uk-UA') });
+      };
+      tick(); timer = setInterval(tick, 1000);
+      return el;
+   }
+
+   function mountMainCapsule() {
+      try {
+         if (!localStorage.getItem('finale:seen') || document.querySelector('.panel > .capsule')) return;
+         const hint = document.querySelector('.panel .hint');
+         hint && hint.after(capsuleCard());
+      } catch (e) {}
    }
 
    function close(stop) {
@@ -197,6 +285,7 @@ const FINALE = {
                </button>
                <p class="fin__hint" aria-live="polite">Торкнись серця й потримай</p>
                <p class="fin__outro">${FINALE.outro}</p>
+               <div class="fin__capsule"></div>
                <button class="fin__back">Повернутись</button>
             </section>
          </div></div>`;
@@ -205,7 +294,16 @@ const FINALE = {
       requestAnimationFrame(() => overlay.classList.add('on'));
 
       const stop = fireflies(overlay.querySelector('canvas'));
-      const stopHeart = ritual(overlay.querySelector('.fin__end'));
+      const end = overlay.querySelector('.fin__end');
+      const stopHeart = ritual(end, () => {
+         try { localStorage.setItem('finale:seen', '1'); } catch (e) {}
+         end.querySelector('.fin__capsule').append(capsuleCard());
+         mountMainCapsule();
+         setTimeout(() => {                                   // світлячки складаються в серце навколо малого серця
+            const r = end.querySelector('.fin__heart').getBoundingClientRect(), c = overlay.querySelector('canvas').getBoundingClientRect();
+            stop.gather(r.left + r.width / 2 - c.left, r.top + r.height / 2 - c.top, Math.min(c.width * .86, 380));
+         }, 700);
+      });
       const io = new IntersectionObserver(es => es.forEach(e => {
          if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
       }), { root: overlay.querySelector('.fin__scroll'), threshold: .4 });
@@ -219,7 +317,8 @@ const FINALE = {
       overlay.querySelector('.fin__close').focus();
    }
 
-   // Викликається зі script.js, коли введено фінальний код.
+   try { mountMainCapsule(); } catch (e) {}
+
    window.theEnd = function theEnd() {
       const actions = document.querySelector('#card .actions');
       if (!actions || document.querySelector('.fin-go')) return;
@@ -228,7 +327,6 @@ const FINALE = {
       go.textContent = FINALE.buttonText;
       go.onclick = openFinale;
       actions.after(go);
-      // кнопка видима лише на картці фінального коду
       const finalTag = memories['16.09.26'].tag, tag = document.getElementById('tag');
       new MutationObserver(() => { go.hidden = tag.textContent !== finalTag; })
          .observe(tag, { childList: true, characterData: true, subtree: true });

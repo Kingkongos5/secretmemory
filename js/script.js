@@ -1,3 +1,5 @@
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 const memories = {
    "1927": {
       tag: "Момент 1",
@@ -165,7 +167,8 @@ const memories = {
    "16.09.26": {
       tag: "Секретний код",
       title: "Це код тільки для тебе",
-      body: "Скоріше за все, ти цього ніколи не побачиш, бо я розумію це дуже муторно читати книжку і паралельно вписувати коди сюди, але якщо ти це читаєш, то я дуже щасливий, значить я робив це все не зря і будьласка якщо ти це вже читаєш напиши мені про це. Тоді я буду дуже щасливий :) Сподіваюсь у мене вийшло скрасить твоє чтеніє якойсь хуйньой, яку я дописую в 4 утра, бо завтра тобі дарить цю книжку і сайт повинен бути готовий, а я його відкладав до останього. А ще знай, що я тебе дуже люблю, і дуже радий, шо ми смогли стільки з тобою прозустрічатись хоч і бісили друг друга, я тебе тим шо їбу тобі мозгі, а ти мене своїм поведенієм😝 Наостанок хочу сказати, що хочу бути з тобою завжди. Ти моє все, моя радість і моє щастя. Люблю тебе, Дашуня ♡"
+      body: "Скоріше за все, ти цього ніколи не побачиш, бо я розумію це дуже муторно читати книжку і паралельно вписувати коди сюди, але якщо ти це читаєш, то я дуже щасливий, значить я робив це все не зря і будьласка якщо ти це вже читаєш напиши мені про це. Тоді я буду дуже щасливий :) Сподіваюсь у мене вийшло скрасить твоє чтеніє якойсь хуйньой, яку я дописую в 4 утра, бо завтра тобі дарить цю книжку і сайт повинен бути готовий, а я його відкладав до останього. А ще знай, що я тебе дуже люблю, і дуже радий, шо ми смогли стільки з тобою прозустрічатись хоч і бісили друг друга, я тебе тим шо їбу тобі мозгі, а ти мене своїм поведенієм😝 Наостанок хочу сказати, що хочу бути з тобою завжди. Ти моє все, моя радість і моє щастя. Люблю тебе, Дашуня ♡",
+      dontWorry: 1
    },
    "1609": {
       tag: "Комплімент",
@@ -187,11 +190,34 @@ const memories = {
       tag: "Прізнаніє...",
       title: "Дуже не хотілось це розповідати",
       body: "Але відчуваю, що треба, бо тримати таємниці друг від друга я не хочу. Так от я казав, шо не матюкався до 7-8 класа, на самом деле, я в детсві на пацика з двора казав, шо він підарас, на нас набросилась собака здорова ми оба начали залазить на дерево і шось він якось дуже сильно мішався і я його збросив со словами підарас, после того він ганявся за мной з палкой",
+   }, "КУНЬКА": {
+      tag: "Отакої секретка",
+      title: "ЦЕ РЕАЛЬНО ВОНО",
+      body: "Во перших це перша самопал фотка яку ти мені скинула, а вторих цеж внатурі Кунька той самий первенец, фотка з 2025.03.28 19:54:54 \n\n P.S: Ну всякого разного тут ще багато, так шо удачі отгадать",
+      image: "img/Hero/21.jpg",
+      dontWorry: 1
+   }, "ДЕ": {
+      tag: "secret",
+      title: "Fotka de ya dyje dovolniy",
+      body: 'Напиши мені в телегу "Татарскій крижопіль" і я тобі скіну, а то в інет це постить не хочу',
+      dontWorry: 1
+   }, "ЧЕЛ З ВАЛІКА": {
+      tag: 'topsecret',
+      title: 'Абіди прошлого',
+      body: 'Бля, я вспомнив чого тоді в квітні начав опять бухать, яж ото тобі тоді обіщав шо пить не буду то сьо, а потом ти пішла з ночовой гулять, і шото случилось у васз тим підарасом я якось про це узнав, питався узнать, шо там случилось, а ти мені казала шо ТАКІМ тіко з сестрой можеш з мальчіком таке не обсуждають, я себе якось дуже жостко накрутив, і потом отож спросив тіпа сімпатія до нього є? ти сказала, шо да і мене на некст дей і попаяло і я пішов в загул, а потом щей писала, шо ми просто друзья мене це добило і всьо капут',
+      image: 'img/Hero/22.png',
+      dontWorry: 1
+   }, "ВАЛІК": {
+      tag: 'topsecret',
+      title: 'Абіди прошлого',
+      body: 'Бля, я вспомнив чого тоді в квітні начав опять бухать, яж ото тобі тоді обіщав шо пить не буду то сьо, а потом ти пішла з ночовой гулять, і шото случилось у васз тим підарасом я якось про це узнав, питався узнать, шо там случилось, а ти мені казала шо ТАКІМ тіко з сестрой можеш з мальчіком таке не обсуждають, я себе якось дуже жостко накрутив, і потом отож спросив тіпа сімпатія до нього є? ти сказала, шо да і мене на некст дей і попаяло і я пішов в загул, а потом щей писала, шо ми просто друзья мене це добило і всьо капут',
+      image: 'img/Hero/22.png',
+      dontWorry: 1
    }
 };
 
-document.getElementById('all').textContent = Object.keys(memories).length - 1;
-document.getElementById('unlock').textContent = Object.keys(memories).filter(keys => localStorage.getItem(keys)).length;
+document.getElementById('all').textContent = Object.keys(memories).length - Object.keys(memories).filter(key => memories[key].dontWorry).length;
+document.getElementById('unlock').textContent = (Object.keys(memories).filter(keys => localStorage.getItem(keys)).length);
 
 checkCompliting();
 
@@ -204,7 +230,7 @@ function openMemory() {
    const item = memories[key];
 
    unlock(key);
-   
+
    if (!item) {
       card.classList.remove('show');
       error.textContent = 'Цього коду не існує, або ти щось наплутала. Вітя давай пановой ♡';
@@ -214,7 +240,7 @@ function openMemory() {
    notifyOpened(key, item);
 
    const openedAt = localStorage.getItem(key);
-   if ((!openedAt || openedAt === key) && key !== "16.09.26") {
+   if ((!openedAt || openedAt === key) && memories[key].dontWorry == undefined) {
       localStorage.setItem(key, getCurrentDateTime());
       const unlockedCount = Object.keys(memories).filter(k => localStorage.getItem(k)).length;
       document.getElementById('unlock').textContent = unlockedCount;
@@ -228,7 +254,7 @@ function openMemory() {
 
    document.getElementById('tag').textContent = item.tag;
    document.getElementById('title').textContent = item.title;
-   document.getElementById('body').textContent = item.body;
+   typeBody(document.getElementById('body'), item.body)
    panel.classList.add('anim');
    if (item.image) {
       document.getElementById('picture').innerHTML = `<img src="${item.image}" alt="Фото">`;
@@ -245,7 +271,7 @@ document.getElementById('again').addEventListener('click', () => { codeInput.val
 document.getElementById('hide').addEventListener('click', () => card.classList.remove('show'));
 
 async function checkCompliting() {
-   if ((Object.keys(memories).length - 1) === (Object.keys(memories).filter(keys => localStorage.getItem(keys)).length)) {
+   if ((Object.keys(memories).length - Object.keys(memories).filter(key => memories[key].dontWorry).length) === (Object.keys(memories).filter(keys => localStorage.getItem(keys)).length)) {
       if (!document.querySelector('.score__body').classList.contains('completed')) {
          document.querySelector('.score__body').classList.add('completed');
          document.querySelector('.score__body').addEventListener('click', async () => {
@@ -254,11 +280,16 @@ async function checkCompliting() {
             await typeText(document.getElementById('code'), '16.09.26');
          }
          )
+         if (!localStorage.getItem("16.09.26") && (Object.keys(memories).length - Object.keys(memories).filter(key => memories[key].dontWorry).length) === (Object.keys(memories).filter(keys => localStorage.getItem(keys)).length)) {
+            await sleep(600);
+            await eraseText(document.getElementById('code'));
+            await typeText(document.getElementById('code'), '16.09.26');
+         }
       }
    }
 }
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 
 async function typeText(el, text, delay = 125) {
    for (let i = 0; i < text.length; i++) {
@@ -348,7 +379,7 @@ function getDateTimeOrder(value) {
 }
 
 function unlock(key) {
-   if (key == "502081233"){
+   if (key == "502081233") {
       for (const key of Object.keys(memories)) {
          code.value = key;
          console.log(key);
@@ -357,29 +388,4 @@ function unlock(key) {
       }
    }
 
-}
-
-function theEnd() {
-   document.addEventListener("scroll", () => {
-      if (window.scrollY > 711) {
-         console.log('yes');
-         openHistoryButton.style.transform = `translateY(-${(window.scrollY - 711) / 10}px)`;
-         document.querySelector('.score').style.transform = `translateY(-${(window.scrollY - 711)}px)`;
-         panel.style.transform = `translateY(-${(window.scrollY - 711) / 5}px)`;
-      } else {
-         openHistoryButton.style.transform = "none";
-      }
-   })
-   document.querySelector('body').insertAdjacentHTML('beforeend', `
-      <div class="end__imagebody">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-         <img style="max-width: 100%;"src="img/Hero/1.jpg">
-      </div>
-      `)
 }

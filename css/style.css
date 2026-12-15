@@ -296,11 +296,11 @@ button:hover {
 
 .picture {
   width: 100%;
-  background: var(--pink);
   border-radius: 12px;
   margin: 18px 0;
 }
 .picture img {
+  user-select: none;
   max-width: 100%;
 }
 

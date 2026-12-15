@@ -41,10 +41,10 @@ async function flushNotify() {
          const cur = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
          cur.shift();
          localStorage.setItem('notifyQueue', JSON.stringify(cur));
-         await waitMs(3000);                 // пауза між листами, щоб не впертися в ліміт
+         await waitMs(3000);                 // НЕ УБИРАТЬ ЦЕ пауза між листами, щоб не впертися в ліміт
          q = JSON.parse(localStorage.getItem('notifyQueue') || '[]');
       }
-   } catch (e) { /* немає мережі: черга лишається */ }
+   } catch (e) { }
    flushing = false;
 }
 addEventListener('online', flushNotify);
